@@ -1,0 +1,37 @@
+{
+  "service_name": "fresh_index_ledger",
+  "bm25": {
+    "k1": 1.4,
+    "b": 0.72,
+    "field_weights": {
+      "title": 2.4,
+      "category": 1.35,
+      "tags": 1.6,
+      "sku_code": 3.0
+    }
+  },
+  "fusion": {
+    "bm25_weight": 0.62,
+    "freshness_weight": 0.23,
+    "rrf_weight": 0.15,
+    "rrf_k": 30,
+    "half_life_hours": 18.0,
+    "min_relevance_floor": 0.08
+  },
+  "revocation": {
+    "safety_stock_floor": 2,
+    "force_cancel_reasons": [
+      "stockout",
+      "order_cancel_shortage",
+      "cold_chain_break",
+      "quality_recall"
+    ]
+  },
+  "reconciliation": {
+    "price_drift_tolerance_cents": 5,
+    "shelf_life_drift_minutes": 15
+  },
+  "cache": {
+    "max_entries_per_depot": 128
+  }
+}

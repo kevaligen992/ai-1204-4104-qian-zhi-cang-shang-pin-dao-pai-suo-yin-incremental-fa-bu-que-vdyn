@@ -1,0 +1,16 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${PORT:-18204}:8000"
+    environment:
+      LEDGER_DB_PATH: /tmp/fresh_index_ledger/ledger.sqlite3
+      SEGMENT_STORE_DIR: /tmp/fresh_index_ledger/segments
+      LEDGER_CONFIG_PATH: /app/configs/depot_index.json
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3

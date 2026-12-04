@@ -1,0 +1,42 @@
+{
+  "depot_id": "SH-PD-07",
+  "as_of_ts": "2026-12-04T12:20:00Z",
+  "physical_skus": [
+    {
+      "sku_id": "SKU-MILK-901",
+      "sellable_qty": 34,
+      "price_cents": 1990,
+      "shelf_life_minutes": 4320
+    },
+    {
+      "sku_id": "SKU-MILK-902",
+      "sellable_qty": 29,
+      "price_cents": 2690,
+      "shelf_life_minutes": 3600
+    },
+    {
+      "sku_id": "SKU-BERRY-204",
+      "sellable_qty": 24,
+      "price_cents": 3190,
+      "shelf_life_minutes": 1680
+    },
+    {
+      "sku_id": "SKU-VEG-311",
+      "sellable_qty": 50,
+      "price_cents": 790,
+      "shelf_life_minutes": 1800
+    },
+    {
+      "sku_id": "SKU-FISH-502",
+      "sellable_qty": 0,
+      "price_cents": 5990,
+      "shelf_life_minutes": 720
+    },
+    {
+      "sku_id": "SKU-YOGURT-908",
+      "sellable_qty": 1,
+      "price_cents": 1590,
+      "shelf_life_minutes": 5040
+    }
+  ]
+}

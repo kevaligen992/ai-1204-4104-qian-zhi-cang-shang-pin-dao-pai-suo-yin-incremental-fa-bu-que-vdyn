@@ -1,0 +1,94 @@
+{
+  "depot_id": "SH-PD-07",
+  "snapshot_cutoff_ts": "2026-12-04T12:00:00Z",
+  "dirty_events": [
+    {
+      "event_id": "dirty-future-price-01",
+      "depot_id": "SH-PD-07",
+      "sku_id": "SKU-CRAB-999",
+      "sku_code": "CRB999",
+      "op": "upsert",
+      "sequence_no": 401,
+      "title": "晚市特惠阳澄湖大闸蟹 2只装",
+      "category": "海鲜水产",
+      "tags": ["大闸蟹", "晚市促销"],
+      "price_cents": 7900,
+      "stock_qty": 15,
+      "shelf_life_minutes": 600,
+      "event_ts": "2026-12-04T11:58:00Z",
+      "price_effective_ts": "2026-12-04T18:00:00Z",
+      "effective_start_ts": "2026-12-04T12:00:00Z",
+      "effective_end_ts": "2026-12-04T22:00:00Z"
+    },
+    {
+      "event_id": "dirty-inverted-window-02",
+      "depot_id": "SH-PD-07",
+      "sku_id": "SKU-EGG-404",
+      "sku_code": "EGG404",
+      "op": "upsert",
+      "sequence_no": 402,
+      "title": "散养初生蛋 15枚",
+      "category": "蛋品",
+      "tags": ["鲜蛋"],
+      "price_cents": 1890,
+      "stock_qty": 20,
+      "shelf_life_minutes": 7200,
+      "event_ts": "2026-12-04T11:50:00Z",
+      "price_effective_ts": "2026-12-04T11:50:00Z",
+      "effective_start_ts": "2026-12-04T14:00:00Z",
+      "effective_end_ts": "2026-12-04T14:00:00Z"
+    },
+    {
+      "event_id": "dirty-future-event-03",
+      "depot_id": "SH-PD-07",
+      "sku_id": "SKU-CHERRY-888",
+      "sku_code": "CHR888",
+      "op": "upsert",
+      "sequence_no": 403,
+      "title": "智利车厘子 JJ级 500g",
+      "category": "时令水果",
+      "tags": ["车厘子", "进口"],
+      "price_cents": 6990,
+      "stock_qty": 10,
+      "shelf_life_minutes": 2880,
+      "event_ts": "2026-12-04T12:05:00Z",
+      "price_effective_ts": "2026-12-04T12:05:00Z",
+      "effective_start_ts": "2026-12-04T12:00:00Z",
+      "effective_end_ts": "2026-12-04T20:00:00Z"
+    },
+    {
+      "event_id": "clean-boundary-04",
+      "depot_id": "SH-PD-07",
+      "sku_id": "SKU-TOFU-610",
+      "sku_code": "TFU610",
+      "op": "upsert",
+      "sequence_no": 404,
+      "title": "现磨内酯嫩豆腐 350g",
+      "category": "豆制品",
+      "tags": ["豆腐", "冷链", "早餐"],
+      "price_cents": 490,
+      "stock_qty": 40,
+      "shelf_life_minutes": 1440,
+      "event_ts": "2026-12-04T11:59:00Z",
+      "price_effective_ts": "2026-12-04T11:59:00Z",
+      "effective_start_ts": "2026-12-04T12:00:00Z",
+      "effective_end_ts": "2026-12-04T13:00:00Z"
+    }
+  ],
+  "conflicting_epoch": {
+    "epoch_id": "ep-20261204-conflict",
+    "start_ts": "2026-12-04T11:30:00Z",
+    "end_ts": "2026-12-04T15:00:00Z",
+    "expected_version": 2
+  },
+  "stale_commit_epoch": {
+    "epoch_id": "ep-20261204-stale",
+    "start_ts": "2026-12-04T16:00:00Z",
+    "end_ts": "2026-12-04T20:00:00Z",
+    "expected_version": 0
+  },
+  "zero_hit_query": {
+    "query": "波士顿龙虾礼盒",
+    "query_ts": "2026-12-04T12:30:00Z"
+  }
+}

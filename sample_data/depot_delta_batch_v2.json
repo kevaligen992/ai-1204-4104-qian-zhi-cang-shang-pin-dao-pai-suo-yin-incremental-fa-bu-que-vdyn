@@ -1,0 +1,66 @@
+{
+  "depot_id": "SH-PD-07",
+  "epoch_id": "ep-20261204-1200",
+  "snapshot_cutoff_ts": "2026-12-04T12:00:00Z",
+  "epoch_window": {
+    "start_ts": "2026-12-04T12:00:00Z",
+    "end_ts": "2026-12-04T16:00:00Z"
+  },
+  "expected_version": 1,
+  "events": [
+    {
+      "event_id": "evt-201",
+      "depot_id": "SH-PD-07",
+      "sku_id": "SKU-MILK-902",
+      "sku_code": "MLK902",
+      "op": "upsert",
+      "sequence_no": 201,
+      "title": "娟姗低温鲜牛奶 780ml 牧场清晨装",
+      "category": "低温乳品",
+      "tags": ["鲜奶", "冷链", "高蛋白", "新品"],
+      "price_cents": 2690,
+      "stock_qty": 30,
+      "shelf_life_minutes": 3600,
+      "event_ts": "2026-12-04T11:50:00Z",
+      "price_effective_ts": "2026-12-04T11:50:00Z",
+      "effective_start_ts": "2026-12-04T12:00:00Z",
+      "effective_end_ts": "2026-12-04T22:00:00Z"
+    },
+    {
+      "event_id": "evt-202",
+      "depot_id": "SH-PD-07",
+      "sku_id": "SKU-BERRY-204",
+      "sku_code": "BRY204",
+      "op": "upsert",
+      "sequence_no": 202,
+      "title": "丹东红颜草莓 300g 午间补货批",
+      "category": "时令水果",
+      "tags": ["草莓", "鲜果", "冷链", "午间鲜达"],
+      "price_cents": 3190,
+      "stock_qty": 25,
+      "shelf_life_minutes": 1680,
+      "event_ts": "2026-12-04T11:53:00Z",
+      "price_effective_ts": "2026-12-04T11:52:00Z",
+      "effective_start_ts": "2026-12-04T12:00:00Z",
+      "effective_end_ts": "2026-12-04T20:00:00Z"
+    },
+    {
+      "event_id": "evt-203",
+      "depot_id": "SH-PD-07",
+      "sku_id": "SKU-BREAD-715",
+      "sku_code": "BRD715",
+      "op": "delete",
+      "sequence_no": 203,
+      "title": "全麦吐司切片 380g 现烤短保",
+      "category": "烘焙面包",
+      "tags": ["吐司"],
+      "price_cents": 1290,
+      "stock_qty": 0,
+      "shelf_life_minutes": 0,
+      "event_ts": "2026-12-04T11:55:00Z",
+      "price_effective_ts": "2026-12-04T11:55:00Z",
+      "effective_start_ts": "2026-12-04T12:00:00Z",
+      "effective_end_ts": "2026-12-04T21:00:00Z"
+    }
+  ]
+}

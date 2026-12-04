@@ -1,0 +1,25 @@
+{
+  "depot_id": "SH-PD-07",
+  "revocations": [
+    {
+      "notice_id": "rev-901",
+      "depot_id": "SH-PD-07",
+      "sku_id": "SKU-FISH-502",
+      "reason": "order_cancel_shortage",
+      "remaining_qty": 0,
+      "order_id": "ORD-20261204-8821",
+      "sequence_no": 301,
+      "reported_ts": "2026-12-04T12:12:00Z"
+    },
+    {
+      "notice_id": "rev-902",
+      "depot_id": "SH-PD-07",
+      "sku_id": "SKU-YOGURT-908",
+      "reason": "stockout",
+      "remaining_qty": 1,
+      "order_id": "ORD-20261204-8829",
+      "sequence_no": 302,
+      "reported_ts": "2026-12-04T12:15:00Z"
+    }
+  ]
+}

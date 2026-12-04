@@ -1,0 +1,13 @@
+[build-system]
+requires = []
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fresh-index-ledger"
+version = "0.1.0"
+description = "Front-depot SKU incremental inverted index builder, atomic epoch switcher, stockout revoker, and rollback reconciliation engine."
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+fresh-index-ledger = "fresh_index_ledger.cli:main"
