@@ -17,6 +17,7 @@
 | M5 | `shard_rollback` | 仓级世代原子回滚、历史段完整性校验与查询缓存指纹轮换失效 | `src/fresh_index_ledger/shard_rollback/epoch_reverter.py` `src/fresh_index_ledger/shard_rollback/service.py` `src/fresh_index_ledger/shard_rollback/contracts.py` | `tests/test_shard_rollback.py` |
 | M6 | `posting_query_engine` | 多字段 BM25 与鲜度衰减融合排序、零命中降级与缓存指纹校验 | `src/fresh_index_ledger/posting_query_engine/bm25_freshness_ranker.py` `src/fresh_index_ledger/posting_query_engine/service.py` `src/fresh_index_ledger/posting_query_engine/contracts.py` | `tests/test_posting_query_engine.py` |
 | M7 | `index_reconciler` | 活跃可售倒排与 WMS 物理库存对账、签名凭证落库及回滚审计台账 | `src/fresh_index_ledger/index_reconciler/ledger_auditor.py` `src/fresh_index_ledger/index_reconciler/service.py` `src/fresh_index_ledger/index_reconciler/contracts.py` | `tests/test_index_reconciler.py` |
+| M8 | `batch_release` | 多仓批次发布入口：共用数据污染裁定（整批停发 vs 部分放行）、逐仓新批/旧版交付标注、跨仓价格口径一致性报告、`batch_id` 级重试幂等与失败仓补正准入 | `src/fresh_index_ledger/batch_release/arbitrator.py` `src/fresh_index_ledger/batch_release/service.py` `src/fresh_index_ledger/batch_release/contracts.py` `src/fresh_index_ledger/batch_release/results.py` `src/fresh_index_ledger/batch_release/demo.py` | `tests/test_batch_release.py` |
 
 ## 深度登记表（TRAP）
 
@@ -29,6 +30,7 @@
 | TRAP-43 | 空查询、无命中词条或全量缺货撤单后的零相关查询兜底，杜绝除零与 NaN 并返回明确原因与可售候选 | `src/fresh_index_ledger/posting_query_engine/bm25_freshness_ranker.py:136` | `tests/test_posting_query_engine.py::TestPostingQueryEngine::test_zero_hit_query_returns_calibrated_empty_response_and_fallbacks` `tests/test_posting_query_engine.py::TestPostingQueryEngine::test_all_matching_skus_revoked_reports_revoked_empty_reason` |
 | TRAP-50 | 多字段 BM25 饱和归一化 + 货架鲜度衰减 + 倒数排名融合（RRF），避免未校准量纲碾压与非确定性并列 | `src/fresh_index_ledger/posting_query_engine/bm25_freshness_ranker.py:167` | `tests/test_posting_query_engine.py::TestPostingQueryEngine::test_bm25_and_freshness_rank_fusion_calibrated_and_prefers_fresher_sku` |
 | TRAP-54 | 世代原子回滚及缺货撤单时强制清空查询缓存表、单调递增 `cache_generation` 并轮换仓指纹，防止旧世代脏缓存继续命中 | `src/fresh_index_ledger/shard_rollback/epoch_reverter.py:229` | `tests/test_shard_rollback.py::TestShardRollback::test_rollback_invalidates_cached_queries_and_rotates_fingerprint` `tests/test_shard_rollback.py::TestShardRollback::test_manual_cache_purge_rotates_generation_and_records_journal` |
+| TRAP-57 | 多仓批次部分失败的口径分裂陷阱：仓级失败不得误伤其他仓旧版保留权，命中整批共用调价/主数据的失败必须裁定整批停发并写明依据；同 `batch_id` 重试对已成功仓幂等跳过（不再次 CAS 切换、不递增版本），失败仓只有补正后才进入新批；失败仓指针与段目录按仓隔离，不被成功仓索引覆盖 | `src/fresh_index_ledger/batch_release/arbitrator.py`（污染分类与裁定矩阵） `src/fresh_index_ledger/batch_release/service.py`（两阶段执行、`batch_depot_release` 幂等台账与价格口径报告） | `tests/test_batch_release.py::TestBatchArbitrationAndDelivery::test_shared_contamination_aborts_whole_batch_with_basis` `tests/test_batch_release.py::TestBatchArbitrationAndDelivery::test_depot_local_failure_partial_release_keeps_failed_depot_old` `tests/test_batch_release.py::TestBatchArbitrationAndDelivery::test_unchanged_invalid_retry_keeps_failed_depot_blocked` `tests/test_batch_release.py::TestBatchArbitrationAndDelivery::test_corrected_retry_switches_only_failed_depot_and_unifies_caliber` |
 
 ## 模块依赖图（严格 DAG）
 
@@ -40,5 +42,7 @@ core.epoch_db
   ├── M4 stockout_revoker          -> (WAL via core.epoch_db)
   ├── M5 shard_rollback            -> (WAL via core.epoch_db)
   ├── M6 posting_query_engine      -> M2.service, M3.service, M4.service
-  └── M7 index_reconciler          -> M2.service, M3.service, M4.service, M5.service
+  ├── M7 index_reconciler          -> M2.service, M3.service, M4.service, M5.service
+  └── M8 batch_release             -> M1.service, M2.service, M3.service (+ batch ledger tables in core schema)
+       └── HTTP /api/batch-publish + CLI batch-publish / batch-demo (api.py, cli.py)
 ```

@@ -1,0 +1,150 @@
+{
+  "batch_id": "BATCH-MULTI-20261204-CONTAM-AM",
+  "batch_name": "12月4日早间三仓统一调价批（杭州仓共用调价记录未来价泄漏）",
+  "snapshot_cutoff_ts": "2026-12-04T08:00:00Z",
+  "epoch_window": {
+    "start_ts": "2026-12-04T08:00:00Z",
+    "end_ts": "2026-12-04T12:00:00Z"
+  },
+  "policy": "arbitrate",
+  "validation_gate": "any_rejected",
+  "shared_scope": {
+    "caliber_id": "PRICE-CALIBER-20261204-CONTAM-MILK",
+    "kind": "uniform_price_adjustment",
+    "shared_event_ids": ["evt-shared-milk-01"],
+    "shared_sku_ids": ["SKU-MILK-901"],
+    "note": "同一共用调价事件 evt-shared-milk-01 下发三仓；杭州仓副本的 price_effective_ts 泄漏到 18:00（晚于快照截止 08:00）"
+  },
+  "depots": [
+    {
+      "depot_id": "SH-PD-07",
+      "epoch_id": "ep-batch-20261204-contam-SHPD07",
+      "expected_version": 1,
+      "events": [
+        {
+          "event_id": "evt-shared-milk-01",
+          "depot_id": "SH-PD-07",
+          "sku_id": "SKU-MILK-901",
+          "sku_code": "MLK901",
+          "op": "upsert",
+          "sequence_no": 9001,
+          "title": "低温鲜牛奶 950ml 每日直采",
+          "category": "低温乳品",
+          "tags": ["冷链", "早餐", "鲜奶", "短保", "早市调价"],
+          "price_cents": 1890,
+          "stock_qty": 36,
+          "shelf_life_minutes": 4320,
+          "event_ts": "2026-12-04T07:52:00Z",
+          "price_effective_ts": "2026-12-04T07:50:00Z",
+          "effective_start_ts": "2026-12-04T08:00:00Z",
+          "effective_end_ts": "2026-12-04T20:00:00Z"
+        },
+        {
+          "event_id": "evt-contam-pd07-berry",
+          "depot_id": "SH-PD-07",
+          "sku_id": "SKU-BERRY-204",
+          "sku_code": "BRY204",
+          "op": "upsert",
+          "sequence_no": 211,
+          "title": "丹东红颜草莓 300g 精选大果",
+          "category": "时令水果",
+          "tags": ["草莓", "现摘", "鲜果", "冷链"],
+          "price_cents": 3290,
+          "stock_qty": 18,
+          "shelf_life_minutes": 1440,
+          "event_ts": "2026-12-04T07:54:00Z",
+          "price_effective_ts": "2026-12-04T07:54:00Z",
+          "effective_start_ts": "2026-12-04T08:00:00Z",
+          "effective_end_ts": "2026-12-04T18:00:00Z"
+        }
+      ]
+    },
+    {
+      "depot_id": "SH-HZ-XH",
+      "epoch_id": "ep-batch-20261204-contam-SHHZXH",
+      "expected_version": 1,
+      "events": [
+        {
+          "event_id": "evt-shared-milk-01",
+          "depot_id": "SH-HZ-XH",
+          "sku_id": "SKU-MILK-901",
+          "sku_code": "MLK901",
+          "op": "upsert",
+          "sequence_no": 9001,
+          "title": "低温鲜牛奶 950ml 每日直采",
+          "category": "低温乳品",
+          "tags": ["冷链", "早餐", "鲜奶", "短保", "早市调价"],
+          "price_cents": 1890,
+          "stock_qty": 28,
+          "shelf_life_minutes": 4320,
+          "event_ts": "2026-12-04T07:52:00Z",
+          "price_effective_ts": "2026-12-04T18:00:00Z",
+          "effective_start_ts": "2026-12-04T08:00:00Z",
+          "effective_end_ts": "2026-12-04T20:00:00Z",
+          "note": "共用调价副本异常：price_effective_ts 晚于 snapshot_cutoff，触发 TRAP-42 未来价泄漏隔离"
+        },
+        {
+          "event_id": "evt-contam-hzxh-fish",
+          "depot_id": "SH-HZ-XH",
+          "sku_id": "SKU-FISH-502",
+          "sku_code": "FSH502",
+          "op": "upsert",
+          "sequence_no": 212,
+          "title": "冰鲜挪威三文鱼切片 200g 刺身级",
+          "category": "海鲜水产",
+          "tags": ["三文鱼", "刺身", "冰鲜", "冷链"],
+          "price_cents": 5890,
+          "stock_qty": 12,
+          "shelf_life_minutes": 720,
+          "event_ts": "2026-12-04T07:56:00Z",
+          "price_effective_ts": "2026-12-04T07:56:00Z",
+          "effective_start_ts": "2026-12-04T08:00:00Z",
+          "effective_end_ts": "2026-12-04T16:00:00Z"
+        }
+      ]
+    },
+    {
+      "depot_id": "SH-SZ-SIP",
+      "epoch_id": "ep-batch-20261204-contam-SHSZSIP",
+      "expected_version": 1,
+      "events": [
+        {
+          "event_id": "evt-shared-milk-01",
+          "depot_id": "SH-SZ-SIP",
+          "sku_id": "SKU-MILK-901",
+          "sku_code": "MLK901",
+          "op": "upsert",
+          "sequence_no": 9001,
+          "title": "低温鲜牛奶 950ml 每日直采",
+          "category": "低温乳品",
+          "tags": ["冷链", "早餐", "鲜奶", "短保", "早市调价"],
+          "price_cents": 1890,
+          "stock_qty": 41,
+          "shelf_life_minutes": 4320,
+          "event_ts": "2026-12-04T07:52:00Z",
+          "price_effective_ts": "2026-12-04T07:50:00Z",
+          "effective_start_ts": "2026-12-04T08:00:00Z",
+          "effective_end_ts": "2026-12-04T20:00:00Z"
+        },
+        {
+          "event_id": "evt-contam-szsip-tofu",
+          "depot_id": "SH-SZ-SIP",
+          "sku_id": "SKU-TOFU-610",
+          "sku_code": "TFU610",
+          "op": "upsert",
+          "sequence_no": 213,
+          "title": "现磨内酯嫩豆腐 350g",
+          "category": "豆制品",
+          "tags": ["豆腐", "冷链", "早餐"],
+          "price_cents": 490,
+          "stock_qty": 40,
+          "shelf_life_minutes": 1440,
+          "event_ts": "2026-12-04T07:59:00Z",
+          "price_effective_ts": "2026-12-04T07:59:00Z",
+          "effective_start_ts": "2026-12-04T08:00:00Z",
+          "effective_end_ts": "2026-12-04T13:00:00Z"
+        }
+      ]
+    }
+  ]
+}

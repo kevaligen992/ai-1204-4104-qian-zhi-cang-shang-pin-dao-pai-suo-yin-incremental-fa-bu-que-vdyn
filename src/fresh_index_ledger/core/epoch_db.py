@@ -268,6 +268,60 @@ CREATE TABLE IF NOT EXISTS reconciliation_receipts (
     payload_json TEXT NOT NULL,
     created_ts TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS batch_release (
+    batch_id TEXT PRIMARY KEY,
+    batch_name TEXT NOT NULL DEFAULT '',
+    policy TEXT NOT NULL,
+    decision TEXT NOT NULL,
+    batch_status TEXT NOT NULL,
+    contaminated_shared_data INTEGER NOT NULL DEFAULT 0,
+    decision_basis_json TEXT NOT NULL DEFAULT '[]',
+    shared_data_digest TEXT,
+    request_digest TEXT NOT NULL,
+    attempt_count INTEGER NOT NULL DEFAULT 0,
+    created_ts TEXT NOT NULL,
+    updated_ts TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS batch_depot_release (
+    batch_id TEXT NOT NULL,
+    depot_id TEXT NOT NULL,
+    depot_result TEXT NOT NULL,
+    release_label TEXT NOT NULL,
+    attempt_no INTEGER NOT NULL DEFAULT 1,
+    epoch_id TEXT,
+    segment_id TEXT,
+    previous_epoch_id TEXT,
+    previous_version INTEGER,
+    new_version INTEGER,
+    failure_code TEXT,
+    failure_detail TEXT,
+    contaminates_shared INTEGER NOT NULL DEFAULT 0,
+    contamination_evidence_json TEXT NOT NULL DEFAULT '[]',
+    basis_json TEXT NOT NULL DEFAULT '[]',
+    request_digest TEXT,
+    updated_ts TEXT NOT NULL,
+    PRIMARY KEY (batch_id, depot_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_batch_depot_release_depot
+    ON batch_depot_release (depot_id);
+
+CREATE TABLE IF NOT EXISTS batch_release_journal (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    batch_id TEXT NOT NULL,
+    depot_id TEXT NOT NULL,
+    attempt_no INTEGER NOT NULL,
+    action TEXT NOT NULL,
+    release_state TEXT,
+    epoch_id TEXT,
+    detail TEXT NOT NULL DEFAULT '',
+    recorded_ts TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_batch_release_journal_batch
+    ON batch_release_journal (batch_id, id);
 """
 
 

@@ -1,0 +1,710 @@
+{
+  "batch_entry": "POST /api/batch-publish (CLI: batch-publish)",
+  "contamination_track": {
+    "baseline_epochs": {
+      "SH-HZ-XH": "ep-base-20261204-0600-SHHZXH",
+      "SH-PD-07": "ep-base-20261204-0600-SHPD07",
+      "SH-SZ-SIP": "ep-base-20261204-0600-SHSZSIP"
+    },
+    "baseline_milk_prices": {
+      "SH-HZ-XH": {
+        "epoch_id": "ep-base-20261204-0600-SHHZXH",
+        "price_cents": 1990
+      },
+      "SH-PD-07": {
+        "epoch_id": "ep-base-20261204-0600-SHPD07",
+        "price_cents": 1990
+      },
+      "SH-SZ-SIP": {
+        "epoch_id": "ep-base-20261204-0600-SHSZSIP",
+        "price_cents": 1990
+      }
+    },
+    "first_attempt_contaminated_abort": {
+      "attempt_no": 1,
+      "batch_id": "BATCH-MULTI-20261204-CONTAM-AM",
+      "batch_status": "ABORTED",
+      "contaminated_shared_data": true,
+      "decision": "ABORT_BATCH",
+      "decision_basis": [
+        "系统裁定 ABORT_BATCH：失败仓的异常记录命中整批共用数据口径 （共用事件 ['evt-shared-milk-01'] / 共用 SKU ['SKU-MILK-901']），失败已污染整批共用数据",
+        "依据·仓 SH-HZ-XH 未通过校验的记录 event=evt-shared-milk-01 sku=SKU-MILK-901 （FUTURE_TIMESTAMP_LEAK）命中整批共用数据口径 shared_event:evt-shared-milk-01：SKU SKU-MILK-901 price_effective_ts 2026-12-04T18:00:00Z leaks future pricing beyond 2026-12-04T08:00:00Z",
+        "若仅放行成功仓，同一批统一调价会在成功仓生效新价、在失败仓继续售卖旧价，形成两套口径；故本批所有仓一律不切换，全部保留旧版可售结果，待共用数据补正后同批重试"
+      ],
+      "decision_label": "整批停发，全部仓保留旧版可售结果",
+      "depots": [
+        {
+          "attempt_no": 1,
+          "contaminates_shared": false,
+          "depot_id": "SH-PD-07",
+          "epoch_after": "ep-base-20261204-0600-SHPD07",
+          "failure_code": "BATCH_DECISION_ABORT",
+          "idempotent_replay": false,
+          "release_label": "保留旧版可售结果",
+          "release_state": "KEPT_OLD_VERSION",
+          "retry_action": "BLOCKED_BY_BATCH_ABORT",
+          "version_after": 1,
+          "version_before": 1
+        },
+        {
+          "attempt_no": 1,
+          "contaminates_shared": true,
+          "depot_id": "SH-HZ-XH",
+          "epoch_after": "ep-base-20261204-0600-SHHZXH",
+          "failure_code": "SHARED_BATCH_DATA_CONTAMINATED",
+          "idempotent_replay": false,
+          "release_label": "保留旧版可售结果",
+          "release_state": "KEPT_OLD_VERSION",
+          "retry_action": "KEPT_OLD",
+          "version_after": 1,
+          "version_before": 1
+        },
+        {
+          "attempt_no": 1,
+          "contaminates_shared": false,
+          "depot_id": "SH-SZ-SIP",
+          "epoch_after": "ep-base-20261204-0600-SHSZSIP",
+          "failure_code": "BATCH_DECISION_ABORT",
+          "idempotent_replay": false,
+          "release_label": "保留旧版可售结果",
+          "release_state": "KEPT_OLD_VERSION",
+          "retry_action": "BLOCKED_BY_BATCH_ABORT",
+          "version_after": 1,
+          "version_before": 1
+        }
+      ],
+      "milk_prices": {
+        "SH-HZ-XH": {
+          "epoch_id": "ep-base-20261204-0600-SHHZXH",
+          "price_cents": 1990
+        },
+        "SH-PD-07": {
+          "epoch_id": "ep-base-20261204-0600-SHPD07",
+          "price_cents": 1990
+        },
+        "SH-SZ-SIP": {
+          "epoch_id": "ep-base-20261204-0600-SHSZSIP",
+          "price_cents": 1990
+        }
+      },
+      "price_caliber": {
+        "basis": "批次未发生任何切换（整批停发或全部失败），所有仓继续沿用旧版价格，尚未产生两套口径",
+        "caliber_id": "PRICE-CALIBER-20261204-CONTAM-MILK",
+        "items": [
+          {
+            "depots_kept_old": [
+              "SH-HZ-XH",
+              "SH-PD-07",
+              "SH-SZ-SIP"
+            ],
+            "depots_on_new_batch": [],
+            "new_price_cents": null,
+            "old_price_cents_by_depot": {
+              "SH-HZ-XH": 1990,
+              "SH-PD-07": 1990,
+              "SH-SZ-SIP": 1990
+            },
+            "price_spread_cents": null,
+            "sku_id": "SKU-MILK-901"
+          }
+        ],
+        "shared_sku_ids": [
+          "SKU-MILK-901"
+        ],
+        "status": "ALL_DEPOTS_RETAIN_OLD"
+      },
+      "summary": {
+        "contaminated_shared": 1,
+        "depot_total": 3,
+        "failed_or_blocked": 3,
+        "idempotent_replays": 0,
+        "kept_old": 3,
+        "released_new": 0
+      }
+    },
+    "journal_actions": [
+      {
+        "action": "BLOCKED_BY_BATCH_ABORT",
+        "attempt_no": 1,
+        "depot_id": "SH-PD-07",
+        "epoch_id": "ep-base-20261204-0600-SHPD07",
+        "release_state": "KEPT_OLD_VERSION"
+      },
+      {
+        "action": "KEPT_OLD",
+        "attempt_no": 1,
+        "depot_id": "SH-HZ-XH",
+        "epoch_id": "ep-base-20261204-0600-SHHZXH",
+        "release_state": "KEPT_OLD_VERSION"
+      },
+      {
+        "action": "BLOCKED_BY_BATCH_ABORT",
+        "attempt_no": 1,
+        "depot_id": "SH-SZ-SIP",
+        "epoch_id": "ep-base-20261204-0600-SHSZSIP",
+        "release_state": "KEPT_OLD_VERSION"
+      },
+      {
+        "action": "RELEASED",
+        "attempt_no": 2,
+        "depot_id": "SH-PD-07",
+        "epoch_id": "ep-batch-20261204-contam-SHPD07",
+        "release_state": "RELEASED_NEW_BATCH"
+      },
+      {
+        "action": "RELEASED",
+        "attempt_no": 2,
+        "depot_id": "SH-HZ-XH",
+        "epoch_id": "ep-batch-20261204-contam-SHHZXH",
+        "release_state": "RELEASED_NEW_BATCH"
+      },
+      {
+        "action": "RELEASED",
+        "attempt_no": 2,
+        "depot_id": "SH-SZ-SIP",
+        "epoch_id": "ep-batch-20261204-contam-SHSZSIP",
+        "release_state": "RELEASED_NEW_BATCH"
+      }
+    ],
+    "ledger_depot_rows": [
+      {
+        "attempt_no": 2,
+        "contaminates_shared": false,
+        "depot_id": "SH-HZ-XH",
+        "epoch_id": "ep-batch-20261204-contam-SHHZXH",
+        "failure_code": null,
+        "release_state": "RELEASED_NEW_BATCH"
+      },
+      {
+        "attempt_no": 2,
+        "contaminates_shared": false,
+        "depot_id": "SH-PD-07",
+        "epoch_id": "ep-batch-20261204-contam-SHPD07",
+        "failure_code": null,
+        "release_state": "RELEASED_NEW_BATCH"
+      },
+      {
+        "attempt_no": 2,
+        "contaminates_shared": false,
+        "depot_id": "SH-SZ-SIP",
+        "epoch_id": "ep-batch-20261204-contam-SHSZSIP",
+        "failure_code": null,
+        "release_state": "RELEASED_NEW_BATCH"
+      }
+    ],
+    "retry_after_shared_correction": {
+      "attempt_no": 2,
+      "batch_id": "BATCH-MULTI-20261204-CONTAM-AM",
+      "batch_status": "RELEASED_ALL",
+      "contaminated_shared_data": false,
+      "decision": "RELEASE_ALL",
+      "decision_basis": [
+        "系统裁定 RELEASE_ALL：3 个受审仓全部通过校验，未发现共用数据污染，整批多仓增量正常上线",
+        "共用口径 PRICE-CALIBER-20261204-CONTAM-MILK（共用 SKU ['SKU-MILK-901']）随各仓新批段一致投影"
+      ],
+      "decision_label": "整批全部仓已上线新批",
+      "depots": [
+        {
+          "attempt_no": 2,
+          "contaminates_shared": false,
+          "depot_id": "SH-PD-07",
+          "epoch_after": "ep-batch-20261204-contam-SHPD07",
+          "failure_code": null,
+          "idempotent_replay": false,
+          "release_label": "已上线新批",
+          "release_state": "RELEASED_NEW_BATCH",
+          "retry_action": "RELEASED",
+          "version_after": 2,
+          "version_before": 1
+        },
+        {
+          "attempt_no": 2,
+          "contaminates_shared": false,
+          "depot_id": "SH-HZ-XH",
+          "epoch_after": "ep-batch-20261204-contam-SHHZXH",
+          "failure_code": null,
+          "idempotent_replay": false,
+          "release_label": "已上线新批",
+          "release_state": "RELEASED_NEW_BATCH",
+          "retry_action": "RELEASED",
+          "version_after": 2,
+          "version_before": 1
+        },
+        {
+          "attempt_no": 2,
+          "contaminates_shared": false,
+          "depot_id": "SH-SZ-SIP",
+          "epoch_after": "ep-batch-20261204-contam-SHSZSIP",
+          "failure_code": null,
+          "idempotent_replay": false,
+          "release_label": "已上线新批",
+          "release_state": "RELEASED_NEW_BATCH",
+          "retry_action": "RELEASED",
+          "version_after": 2,
+          "version_before": 1
+        }
+      ],
+      "milk_prices": {
+        "SH-HZ-XH": {
+          "epoch_id": "ep-batch-20261204-contam-SHHZXH",
+          "price_cents": 1890
+        },
+        "SH-PD-07": {
+          "epoch_id": "ep-batch-20261204-contam-SHPD07",
+          "price_cents": 1890
+        },
+        "SH-SZ-SIP": {
+          "epoch_id": "ep-batch-20261204-contam-SHSZSIP",
+          "price_cents": 1890
+        }
+      },
+      "price_caliber": {
+        "basis": "全部仓的活跃世代均指向本批新批，共用调价 SKU 跨仓价格口径一致",
+        "caliber_id": "PRICE-CALIBER-20261204-CONTAM-MILK",
+        "items": [
+          {
+            "depots_kept_old": [],
+            "depots_on_new_batch": [
+              "SH-HZ-XH",
+              "SH-PD-07",
+              "SH-SZ-SIP"
+            ],
+            "new_price_cents": 1890,
+            "old_price_cents_by_depot": {},
+            "price_spread_cents": null,
+            "sku_id": "SKU-MILK-901"
+          }
+        ],
+        "shared_sku_ids": [
+          "SKU-MILK-901"
+        ],
+        "status": "UNIFIED_NEW_BATCH"
+      },
+      "summary": {
+        "contaminated_shared": 0,
+        "depot_total": 3,
+        "failed_or_blocked": 0,
+        "idempotent_replays": 0,
+        "kept_old": 0,
+        "released_new": 3
+      }
+    }
+  },
+  "depot_ids": [
+    "SH-PD-07",
+    "SH-HZ-XH",
+    "SH-SZ-SIP"
+  ],
+  "mode": "batch-demo",
+  "partial_track": {
+    "baseline_epochs": {
+      "SH-HZ-XH": "ep-base-20261204-0600-SHHZXH",
+      "SH-PD-07": "ep-base-20261204-0600-SHPD07",
+      "SH-SZ-SIP": "ep-base-20261204-0600-SHSZSIP"
+    },
+    "baseline_milk_prices": {
+      "SH-HZ-XH": {
+        "epoch_id": "ep-base-20261204-0600-SHHZXH",
+        "price_cents": 1990
+      },
+      "SH-PD-07": {
+        "epoch_id": "ep-base-20261204-0600-SHPD07",
+        "price_cents": 1990
+      },
+      "SH-SZ-SIP": {
+        "epoch_id": "ep-base-20261204-0600-SHSZSIP",
+        "price_cents": 1990
+      }
+    },
+    "first_attempt_partial": {
+      "attempt_no": 1,
+      "batch_id": "BATCH-MULTI-20261204-AM-PRICE",
+      "batch_status": "PARTIAL_RELEASED",
+      "contaminated_shared_data": false,
+      "decision": "PARTIAL_RELEASE",
+      "decision_basis": [
+        "系统裁定 PARTIAL_RELEASE：['SH-SZ-SIP'] 的失败仅命中本仓私有数据，未命中批次共用事件/共用 SKU 清单，未污染整批共用数据",
+        "依据·仓 SH-SZ-SIP 的 1 条异常记录均不在批次共用事件/共用 SKU 清单内，原因码=['INVALID_EFFECTIVE_WINDOW']，判定为仓级局部失败",
+        "['SH-HZ-XH', 'SH-PD-07'] 校验通过的仓按新批切换；['SH-SZ-SIP'] 保留旧版可售结果且其索引不被其他仓覆盖；跨仓同批调价的口径差异在 price_caliber 中标注，失败仓补正后用同一 batch_id 重试即可收敛"
+      ],
+      "decision_label": "部分仓上线新批，失败仓保留旧版",
+      "depots": [
+        {
+          "attempt_no": 1,
+          "contaminates_shared": false,
+          "depot_id": "SH-PD-07",
+          "epoch_after": "ep-batch-20261204-am-SHPD07",
+          "failure_code": null,
+          "idempotent_replay": false,
+          "release_label": "已上线新批",
+          "release_state": "RELEASED_NEW_BATCH",
+          "retry_action": "RELEASED",
+          "version_after": 2,
+          "version_before": 1
+        },
+        {
+          "attempt_no": 1,
+          "contaminates_shared": false,
+          "depot_id": "SH-HZ-XH",
+          "epoch_after": "ep-batch-20261204-am-SHHZXH",
+          "failure_code": null,
+          "idempotent_replay": false,
+          "release_label": "已上线新批",
+          "release_state": "RELEASED_NEW_BATCH",
+          "retry_action": "RELEASED",
+          "version_after": 2,
+          "version_before": 1
+        },
+        {
+          "attempt_no": 1,
+          "contaminates_shared": false,
+          "depot_id": "SH-SZ-SIP",
+          "epoch_after": "ep-base-20261204-0600-SHSZSIP",
+          "failure_code": "DEPOT_VALIDATION_REJECTED",
+          "idempotent_replay": false,
+          "release_label": "保留旧版可售结果",
+          "release_state": "KEPT_OLD_VERSION",
+          "retry_action": "KEPT_OLD",
+          "version_after": 1,
+          "version_before": 1
+        }
+      ],
+      "milk_prices": {
+        "SH-HZ-XH": {
+          "epoch_id": "ep-batch-20261204-am-SHHZXH",
+          "price_cents": 1890
+        },
+        "SH-PD-07": {
+          "epoch_id": "ep-batch-20261204-am-SHPD07",
+          "price_cents": 1890
+        },
+        "SH-SZ-SIP": {
+          "epoch_id": "ep-base-20261204-0600-SHSZSIP",
+          "price_cents": 1990
+        }
+      },
+      "price_caliber": {
+        "basis": "同一批共用调价在部分仓已生效新价、在保留旧版的仓仍售卖旧价，口径分裂；结果已逐仓标注，失败仓补正并同批重试后可收敛为统一口径",
+        "caliber_id": "PRICE-CALIBER-20261204-AM-MILK",
+        "items": [
+          {
+            "depots_kept_old": [
+              "SH-SZ-SIP"
+            ],
+            "depots_on_new_batch": [
+              "SH-HZ-XH",
+              "SH-PD-07"
+            ],
+            "new_price_cents": 1890,
+            "old_price_cents_by_depot": {
+              "SH-SZ-SIP": 1990
+            },
+            "price_spread_cents": -100,
+            "sku_id": "SKU-MILK-901"
+          }
+        ],
+        "shared_sku_ids": [
+          "SKU-MILK-901"
+        ],
+        "status": "SPLIT_DIVERGENCE"
+      },
+      "summary": {
+        "contaminated_shared": 0,
+        "depot_total": 3,
+        "failed_or_blocked": 1,
+        "idempotent_replays": 0,
+        "kept_old": 1,
+        "released_new": 2
+      }
+    },
+    "journal_actions": [
+      {
+        "action": "RELEASED",
+        "attempt_no": 1,
+        "depot_id": "SH-PD-07",
+        "epoch_id": "ep-batch-20261204-am-SHPD07",
+        "release_state": "RELEASED_NEW_BATCH"
+      },
+      {
+        "action": "RELEASED",
+        "attempt_no": 1,
+        "depot_id": "SH-HZ-XH",
+        "epoch_id": "ep-batch-20261204-am-SHHZXH",
+        "release_state": "RELEASED_NEW_BATCH"
+      },
+      {
+        "action": "KEPT_OLD",
+        "attempt_no": 1,
+        "depot_id": "SH-SZ-SIP",
+        "epoch_id": "ep-base-20261204-0600-SHSZSIP",
+        "release_state": "KEPT_OLD_VERSION"
+      },
+      {
+        "action": "IDEMPOTENT_SKIP",
+        "attempt_no": 2,
+        "depot_id": "SH-PD-07",
+        "epoch_id": "ep-batch-20261204-am-SHPD07",
+        "release_state": "RELEASED_NEW_BATCH"
+      },
+      {
+        "action": "IDEMPOTENT_SKIP",
+        "attempt_no": 2,
+        "depot_id": "SH-HZ-XH",
+        "epoch_id": "ep-batch-20261204-am-SHHZXH",
+        "release_state": "RELEASED_NEW_BATCH"
+      },
+      {
+        "action": "KEPT_OLD",
+        "attempt_no": 2,
+        "depot_id": "SH-SZ-SIP",
+        "epoch_id": "ep-base-20261204-0600-SHSZSIP",
+        "release_state": "KEPT_OLD_VERSION"
+      },
+      {
+        "action": "IDEMPOTENT_SKIP",
+        "attempt_no": 3,
+        "depot_id": "SH-PD-07",
+        "epoch_id": "ep-batch-20261204-am-SHPD07",
+        "release_state": "RELEASED_NEW_BATCH"
+      },
+      {
+        "action": "IDEMPOTENT_SKIP",
+        "attempt_no": 3,
+        "depot_id": "SH-HZ-XH",
+        "epoch_id": "ep-batch-20261204-am-SHHZXH",
+        "release_state": "RELEASED_NEW_BATCH"
+      },
+      {
+        "action": "RELEASED",
+        "attempt_no": 3,
+        "depot_id": "SH-SZ-SIP",
+        "epoch_id": "ep-batch-20261204-am-SHSZSIP",
+        "release_state": "RELEASED_NEW_BATCH"
+      }
+    ],
+    "ledger_depot_rows": [
+      {
+        "attempt_no": 1,
+        "contaminates_shared": false,
+        "depot_id": "SH-HZ-XH",
+        "epoch_id": "ep-batch-20261204-am-SHHZXH",
+        "failure_code": null,
+        "release_state": "RELEASED_NEW_BATCH"
+      },
+      {
+        "attempt_no": 1,
+        "contaminates_shared": false,
+        "depot_id": "SH-PD-07",
+        "epoch_id": "ep-batch-20261204-am-SHPD07",
+        "failure_code": null,
+        "release_state": "RELEASED_NEW_BATCH"
+      },
+      {
+        "attempt_no": 3,
+        "contaminates_shared": false,
+        "depot_id": "SH-SZ-SIP",
+        "epoch_id": "ep-batch-20261204-am-SHSZSIP",
+        "failure_code": null,
+        "release_state": "RELEASED_NEW_BATCH"
+      }
+    ],
+    "retry_after_depot_correction": {
+      "attempt_no": 3,
+      "batch_id": "BATCH-MULTI-20261204-AM-PRICE",
+      "batch_status": "RELEASED_ALL",
+      "contaminated_shared_data": false,
+      "decision": "RELEASE_ALL",
+      "decision_basis": [
+        "系统裁定 RELEASE_ALL：1 个受审仓全部通过校验，未发现共用数据污染，整批多仓增量正常上线",
+        "共用口径 PRICE-CALIBER-20261204-AM-MILK（共用 SKU ['SKU-MILK-901']）随各仓新批段一致投影"
+      ],
+      "decision_label": "整批全部仓已上线新批",
+      "depots": [
+        {
+          "attempt_no": 1,
+          "contaminates_shared": false,
+          "depot_id": "SH-PD-07",
+          "epoch_after": "ep-batch-20261204-am-SHPD07",
+          "failure_code": null,
+          "idempotent_replay": true,
+          "release_label": "已上线新批",
+          "release_state": "RELEASED_NEW_BATCH",
+          "retry_action": "IDEMPOTENT_SKIP",
+          "version_after": 2,
+          "version_before": 1
+        },
+        {
+          "attempt_no": 1,
+          "contaminates_shared": false,
+          "depot_id": "SH-HZ-XH",
+          "epoch_after": "ep-batch-20261204-am-SHHZXH",
+          "failure_code": null,
+          "idempotent_replay": true,
+          "release_label": "已上线新批",
+          "release_state": "RELEASED_NEW_BATCH",
+          "retry_action": "IDEMPOTENT_SKIP",
+          "version_after": 2,
+          "version_before": 1
+        },
+        {
+          "attempt_no": 3,
+          "contaminates_shared": false,
+          "depot_id": "SH-SZ-SIP",
+          "epoch_after": "ep-batch-20261204-am-SHSZSIP",
+          "failure_code": null,
+          "idempotent_replay": false,
+          "release_label": "已上线新批",
+          "release_state": "RELEASED_NEW_BATCH",
+          "retry_action": "RELEASED",
+          "version_after": 2,
+          "version_before": 1
+        }
+      ],
+      "milk_prices": {
+        "SH-HZ-XH": {
+          "epoch_id": "ep-batch-20261204-am-SHHZXH",
+          "price_cents": 1890
+        },
+        "SH-PD-07": {
+          "epoch_id": "ep-batch-20261204-am-SHPD07",
+          "price_cents": 1890
+        },
+        "SH-SZ-SIP": {
+          "epoch_id": "ep-batch-20261204-am-SHSZSIP",
+          "price_cents": 1890
+        }
+      },
+      "price_caliber": {
+        "basis": "全部仓的活跃世代均指向本批新批，共用调价 SKU 跨仓价格口径一致",
+        "caliber_id": "PRICE-CALIBER-20261204-AM-MILK",
+        "items": [
+          {
+            "depots_kept_old": [],
+            "depots_on_new_batch": [
+              "SH-HZ-XH",
+              "SH-PD-07",
+              "SH-SZ-SIP"
+            ],
+            "new_price_cents": 1890,
+            "old_price_cents_by_depot": {},
+            "price_spread_cents": null,
+            "sku_id": "SKU-MILK-901"
+          }
+        ],
+        "shared_sku_ids": [
+          "SKU-MILK-901"
+        ],
+        "status": "UNIFIED_NEW_BATCH"
+      },
+      "summary": {
+        "contaminated_shared": 0,
+        "depot_total": 3,
+        "failed_or_blocked": 0,
+        "idempotent_replays": 2,
+        "kept_old": 0,
+        "released_new": 3
+      }
+    },
+    "same_invalid_payload_retry": {
+      "attempt_no": 2,
+      "batch_id": "BATCH-MULTI-20261204-AM-PRICE",
+      "batch_status": "PARTIAL_RELEASED",
+      "contaminated_shared_data": false,
+      "decision": "PARTIAL_RELEASE",
+      "decision_basis": [
+        "系统裁定 PARTIAL_RELEASE：['SH-SZ-SIP'] 的失败仅命中本仓私有数据，未命中批次共用事件/共用 SKU 清单，未污染整批共用数据",
+        "依据·仓 SH-SZ-SIP 的 1 条异常记录均不在批次共用事件/共用 SKU 清单内，原因码=['INVALID_EFFECTIVE_WINDOW']，判定为仓级局部失败",
+        "[] 校验通过的仓按新批切换；['SH-SZ-SIP'] 保留旧版可售结果且其索引不被其他仓覆盖；跨仓同批调价的口径差异在 price_caliber 中标注，失败仓补正后用同一 batch_id 重试即可收敛"
+      ],
+      "decision_label": "部分仓上线新批，失败仓保留旧版",
+      "depots": [
+        {
+          "attempt_no": 1,
+          "contaminates_shared": false,
+          "depot_id": "SH-PD-07",
+          "epoch_after": "ep-batch-20261204-am-SHPD07",
+          "failure_code": null,
+          "idempotent_replay": true,
+          "release_label": "已上线新批",
+          "release_state": "RELEASED_NEW_BATCH",
+          "retry_action": "IDEMPOTENT_SKIP",
+          "version_after": 2,
+          "version_before": 1
+        },
+        {
+          "attempt_no": 1,
+          "contaminates_shared": false,
+          "depot_id": "SH-HZ-XH",
+          "epoch_after": "ep-batch-20261204-am-SHHZXH",
+          "failure_code": null,
+          "idempotent_replay": true,
+          "release_label": "已上线新批",
+          "release_state": "RELEASED_NEW_BATCH",
+          "retry_action": "IDEMPOTENT_SKIP",
+          "version_after": 2,
+          "version_before": 1
+        },
+        {
+          "attempt_no": 2,
+          "contaminates_shared": false,
+          "depot_id": "SH-SZ-SIP",
+          "epoch_after": "ep-base-20261204-0600-SHSZSIP",
+          "failure_code": "DEPOT_VALIDATION_REJECTED",
+          "idempotent_replay": false,
+          "release_label": "保留旧版可售结果",
+          "release_state": "KEPT_OLD_VERSION",
+          "retry_action": "KEPT_OLD",
+          "version_after": 1,
+          "version_before": 1
+        }
+      ],
+      "milk_prices": {
+        "SH-HZ-XH": {
+          "epoch_id": "ep-batch-20261204-am-SHHZXH",
+          "price_cents": 1890
+        },
+        "SH-PD-07": {
+          "epoch_id": "ep-batch-20261204-am-SHPD07",
+          "price_cents": 1890
+        },
+        "SH-SZ-SIP": {
+          "epoch_id": "ep-base-20261204-0600-SHSZSIP",
+          "price_cents": 1990
+        }
+      },
+      "price_caliber": {
+        "basis": "同一批共用调价在部分仓已生效新价、在保留旧版的仓仍售卖旧价，口径分裂；结果已逐仓标注，失败仓补正并同批重试后可收敛为统一口径",
+        "caliber_id": "PRICE-CALIBER-20261204-AM-MILK",
+        "items": [
+          {
+            "depots_kept_old": [
+              "SH-SZ-SIP"
+            ],
+            "depots_on_new_batch": [
+              "SH-HZ-XH",
+              "SH-PD-07"
+            ],
+            "new_price_cents": 1890,
+            "old_price_cents_by_depot": {
+              "SH-SZ-SIP": 1990
+            },
+            "price_spread_cents": -100,
+            "sku_id": "SKU-MILK-901"
+          }
+        ],
+        "shared_sku_ids": [
+          "SKU-MILK-901"
+        ],
+        "status": "SPLIT_DIVERGENCE"
+      },
+      "summary": {
+        "contaminated_shared": 0,
+        "depot_total": 3,
+        "failed_or_blocked": 1,
+        "idempotent_replays": 2,
+        "kept_old": 1,
+        "released_new": 2
+      }
+    }
+  }
+}

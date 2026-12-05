@@ -23,6 +23,7 @@ from fresh_index_ledger.core.epoch_db import (
     WindowBoundaryError,
     load_depot_config,
 )
+from fresh_index_ledger.batch_release.service import BatchReleaseService
 from fresh_index_ledger.depot_delta_ingest.contracts import IngestBatchRequest
 from fresh_index_ledger.depot_delta_ingest.service import DeltaIngestService
 from fresh_index_ledger.epoch_activator.contracts import EpochCandidate
@@ -40,11 +41,15 @@ ROUTE_SPEC: list[dict[str, str]] = [
     {"method": "GET", "path": "/healthz", "summary": "Liveness and SQLite WAL readiness probe"},
     {"method": "GET", "path": "/routes", "summary": "List available diagnostic and operational endpoints"},
     {"method": "POST", "path": "/api/publish", "summary": "Validate SKU deltas, build segment, and atomically switch epoch"},
+    {"method": "POST", "path": "/api/batch-publish", "summary": "Multi-depot batch release with shared-data contamination arbitration and idempotent retry"},
+    {"method": "GET", "path": "/api/batch-release", "summary": "Inspect persisted batch release ruling and per-depot outcomes (?batch_id=...)"},
     {"method": "POST", "path": "/api/revoke", "summary": "Write stockout or order-cancel tombstones for active depot epoch"},
     {"method": "POST", "path": "/api/rollback", "summary": "Roll back depot epoch pointer and invalidate stale query caches"},
     {"method": "POST", "path": "/api/search", "summary": "Run multi-field BM25 + freshness rank fusion against live epoch"},
     {"method": "POST", "path": "/api/reconcile", "summary": "Reconcile live searchable SKUs with WMS physical inventory"},
 ]
+
+BATCH_PUBLISH_PATHS = frozenset({"/api/batch-publish", "/api/batch-release", "/api/batch/publish", "/api/batches/publish"})
 
 
 class LedgerApplication:
@@ -55,13 +60,26 @@ class LedgerApplication:
         self.ingest = DeltaIngestService(store)
         self.segmenter = InvertedSegmentService(store)
         self.activator = EpochActivatorService(store)
+        self.batch_release = BatchReleaseService(store)
         self.revoker = StockoutRevokerService(store)
         self.rollback = ShardRollbackService(store)
         self.query_engine = PostingQueryService(store)
         self.reconciler = IndexReconcilerService(store)
 
+    def handle_batch_publish(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Release a multi-depot batch with contamination arbitration and retry idempotency."""
+        return self.batch_release.release_batch(payload).to_dict()
+
+    def handle_batch_release_status(self, batch_id: str) -> dict[str, Any] | None:
+        """Read the persisted ruling and per-depot outcomes for a batch."""
+        return self.batch_release.get_batch_status(batch_id)
+
     def handle_publish(self, payload: dict[str, Any]) -> dict[str, Any]:
         """Validate deltas, build incremental segment, and atomically promote depot epoch."""
+        # Compatibility shim: a batch-shaped envelope posted to the single-depot
+        # /api/publish entry is routed to the multi-depot batch release engine.
+        if isinstance(payload.get("depots"), list) and str(payload.get("batch_id") or "").strip():
+            return self.handle_batch_publish(payload)
         depot_id = str(payload["depot_id"])
         epoch_id = str(payload["epoch_id"])
         cutoff_ts = str(payload["snapshot_cutoff_ts"])
@@ -179,8 +197,24 @@ class LedgerApplication:
                 }
             if verb == "GET" and clean_path == "/routes":
                 return int(HTTPStatus.OK), {"routes": ROUTE_SPEC}
+            if verb == "GET" and clean_path in ("/api/batch-release", "/api/batch-publish"):
+                batch_id = str((query_params or {}).get("batch_id") or "").strip()
+                if not batch_id:
+                    return int(HTTPStatus.BAD_REQUEST), {
+                        "error": "missing_batch_id",
+                        "detail": "query parameter batch_id is required",
+                    }
+                snapshot = self.handle_batch_release_status(batch_id)
+                if snapshot is None:
+                    return int(HTTPStatus.NOT_FOUND), {
+                        "error": "batch_not_found",
+                        "batch_id": batch_id,
+                    }
+                return int(HTTPStatus.OK), snapshot
             if verb == "POST" and clean_path == "/api/publish":
                 return int(HTTPStatus.OK), self.handle_publish(payload)
+            if verb == "POST" and clean_path in BATCH_PUBLISH_PATHS:
+                return int(HTTPStatus.OK), self.handle_batch_publish(payload)
             if verb == "POST" and clean_path == "/api/revoke":
                 return int(HTTPStatus.OK), self.handle_revoke(payload)
             if verb == "POST" and clean_path == "/api/rollback":

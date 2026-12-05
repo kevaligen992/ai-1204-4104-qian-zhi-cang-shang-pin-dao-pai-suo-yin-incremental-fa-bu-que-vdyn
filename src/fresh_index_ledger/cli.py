@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from fresh_index_ledger.api import LedgerApplication
+from fresh_index_ledger.batch_release.demo import run_batch_demo_scenario
 from fresh_index_ledger.core.epoch_db import (
     EpochLedgerStore,
     EpochWindowConflictError,
@@ -242,6 +243,19 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("demo", help="Run clean end-to-end demonstration pipeline")
     sub.add_parser("degraded", help="Run dirty-stream and guard verification scenario")
+    sub.add_parser(
+        "batch-demo",
+        help="Run multi-depot batch arbitration, partial release, and idempotent retry scenario",
+    )
+
+    batch_cmd = sub.add_parser(
+        "batch-publish",
+        help="Release a multi-depot batch envelope with contamination arbitration and retry idempotency",
+    )
+    batch_cmd.add_argument("--db", required=True, help="Path to SQLite WAL ledger database")
+    batch_cmd.add_argument("--segments", required=True, help="Directory for immutable JSON segments")
+    batch_cmd.add_argument("--config", default=None, help="Optional config JSON path")
+    batch_cmd.add_argument("--input", required=True, help="Path to batch release JSON envelope")
 
     for name in ("publish", "revoke", "rollback", "reconcile"):
         cmd = sub.add_parser(name, help=f"Execute {name} operation from JSON payload file")
@@ -270,6 +284,12 @@ def main(argv: list[str] | None = None) -> int:
         result = run_demo_scenario()
     elif args.command == "degraded":
         result = run_degraded_scenario()
+    elif args.command == "batch-demo":
+        result = run_batch_demo_scenario()
+    elif args.command == "batch-publish":
+        app = _open_app(args.db, args.segments, args.config)
+        payload = _load_json(Path(args.input))
+        result = app.handle_batch_publish(payload)
     elif args.command == "search":
         app = _open_app(args.db, args.segments, args.config)
         result = app.handle_search(
